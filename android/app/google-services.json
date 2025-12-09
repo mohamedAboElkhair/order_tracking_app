@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "972219329480",
+    "project_id": "order-tracking-app-a36e2",
+    "storage_bucket": "order-tracking-app-a36e2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:972219329480:android:1cc7ab51ba99d6c057eefd",
+        "android_client_info": {
+          "package_name": "com.example.order_tracking_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDL0sw2i_9dpkkm1OgDSDEWFQRJqgdKIbc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
