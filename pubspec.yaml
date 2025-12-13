@@ -58,6 +58,7 @@ dependencies:
   intl: ^0.20.2
   cached_network_image: ^3.4.1
   omni_datetime_picker: ^2.3.1
+  place_picker_google: ^0.0.20
 
 dev_dependencies:
   flutter_test:

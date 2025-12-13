@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:order_tracking_app/core/routing/app_routes.dart';
 import 'package:order_tracking_app/core/utils/service_locator.dart';
 import 'package:order_tracking_app/features/add_order_screen/add_order_screen.dart';
+import 'package:order_tracking_app/features/add_order_screen/place_picker_screen.dart';
 import 'package:order_tracking_app/features/auth/cubit/auth_cubit.dart';
 import 'package:order_tracking_app/features/auth/login_screen.dart';
 import 'package:order_tracking_app/features/auth/register_screen.dart';
@@ -39,12 +40,16 @@ class RouterGenerationConfig {
         path: AppRoutes.homeScreen,
         builder: (context, state) => const HomeSceeen(),
       ),
-            GoRoute(
+      GoRoute(
         name: AppRoutes.addOrderScreen,
         path: AppRoutes.addOrderScreen,
         builder: (context, state) => const AddOrderScreen(),
       ),
-
+      GoRoute(
+        name: AppRoutes.placePickerScreen,
+        path: AppRoutes.placePickerScreen,
+        builder: (context, state) => const PlacePickerScreen(),
+      ),
     ],
   );
 }

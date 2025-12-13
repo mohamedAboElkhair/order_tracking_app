@@ -1,6 +1,11 @@
+import 'dart:developer';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:order_tracking_app/core/routing/app_routes.dart';
 import 'package:order_tracking_app/core/styling/app_assets.dart';
 import 'package:order_tracking_app/core/styling/app_styles.dart';
 import 'package:order_tracking_app/core/widgets/custom_text_field.dart';
@@ -127,7 +132,18 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
                     });
                   },
                 ),
-                
+                const HeightSpace(16),
+                // Text("Order Location", style: AppStyles.black16w500Style),
+                PrimayButtonWidget(
+                  icon: Icon(Icons.location_on, color: Colors.white, size: 25),
+                  buttonText: "Select Order Location",
+                  onPress: () async {
+                    LatLng? lating = await context.push<LatLng?>(
+                      AppRoutes.placePickerScreen,
+                    );
+                    log(lating.toString());
+                  },
+                ),
                 const HeightSpace(16),
 
                 const HeightSpace(16),
