@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:order_tracking_app/core/routing/app_routes.dart';
 import 'package:order_tracking_app/core/styling/app_assets.dart';
 import 'package:order_tracking_app/core/styling/app_colors.dart';
 import 'package:order_tracking_app/core/styling/app_styles.dart';
 import 'package:order_tracking_app/core/widgets/custom_text_field.dart';
 import 'package:order_tracking_app/core/widgets/primay_button_widget.dart';
 import 'package:order_tracking_app/core/widgets/spacing_widgets.dart';
+import 'package:order_tracking_app/features/auth/cubit/auth_cubit.dart';
+import 'package:order_tracking_app/features/auth/cubit/auth_state.dart';
+import 'package:order_tracking_app/features/auth/repo/auth_repo.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -21,6 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   late TextEditingController username;
   late TextEditingController password;
   late TextEditingController confirmPassword;
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -32,143 +38,206 @@ class _RegisterScreenState extends State<RegisterScreen> {
     confirmPassword = TextEditingController();
   }
 
+  Future<void> handleRegister() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => isLoading = true);
+
+    try {
+      final result = await AuthRepo().registerWithEmailAndPassword(
+        email: email.text.trim(),
+        password: password.text,
+        username: username.text.trim(),
+      );
+
+      result.fold(
+        (error) {
+          // Show error
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(error), backgroundColor: Colors.red),
+            );
+          }
+        },
+        (success) {
+          // Show success and navigate
+          GoRouter.of(context).pushNamed(AppRoutes.homeScreen);
+          username.clear();
+          email.clear();
+          password.clear();
+          confirmPassword.clear();
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(success), backgroundColor: Colors.green),
+            );
+            // GoRouter.of(context).pushNamed(AppRoutes.verifyOtpScreen);
+            //context.pop();
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
         body: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 22.w),
-            child: Form(
-              key: formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const HeightSpace(28),
-                  SizedBox(
-                    width: 335.w,
-                    child: Text(
-                      "Create an account",
-                      style: AppStyles.primaryHeadLinesStyle,
+          child: BlocConsumer<AuthCubit, AuthState>(
+            listener: (context, state) {
+              if (state is AuthSuccessLogin) {
+                GoRouter.of(context).pushNamed(AppRoutes.homeScreen);
+              } else {
+                setState(() {
+                  isLoading = false;
+                });
+              }
+            },
+            builder: (context, state) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: 22.w),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const HeightSpace(28),
+                    SizedBox(
+                      width: 335.w,
+                      child: Text(
+                        "Create an account",
+                        style: AppStyles.primaryHeadLinesStyle,
+                      ),
                     ),
-                  ),
-                  const HeightSpace(8),
-                  SizedBox(
-                    width: 335.w,
-                    child: Text(
-                      "Let’s create your account.",
-                      style: AppStyles.grey12MediumStyle,
+                    const HeightSpace(8),
+                    SizedBox(
+                      width: 335.w,
+                      child: Text(
+                        "Let’s create your account.",
+                        style: AppStyles.grey12MediumStyle,
+                      ),
                     ),
-                  ),
-                  const HeightSpace(20),
-                  Center(
-                    child: Image.asset(
-                      AppAssets.logo,
-                      width: 190.w,
-                      height: 190.w,
+                    const HeightSpace(20),
+                    Center(
+                      child: Image.asset(
+                        AppAssets.logo,
+                        width: 190.w,
+                        height: 190.w,
+                      ),
                     ),
-                  ),
-                  const HeightSpace(32),
-                  Text("User Name", style: AppStyles.black16w500Style),
-                  const HeightSpace(8),
-                  CustomTextField(
-                    controller: username,
-                    hintText: "Enter Your User Name",
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Enter Your User Name";
-                      }
-                      return null;
-                    },
-                  ),
-                  const HeightSpace(16),
-                  Text("Email", style: AppStyles.black16w500Style),
-                  CustomTextField(
-                    controller: email,
-                    hintText: "Enter Your Email",
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Enter Your Email";
-                      }
-                      return null;
-                    },
-                  ),
-                  const HeightSpace(16),
-                  Text("Password", style: AppStyles.black16w500Style),
-                  const HeightSpace(8),
-                  CustomTextField(
-                    hintText: "Enter Your Password",
-                    controller: password,
-                    suffixIcon: Icon(
-                      Icons.remove_red_eye,
-                      color: AppColors.greyColor,
-                      size: 20.sp,
-                    ),
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Enter Your Password";
-                      }
-                      if (value.length < 8) {
-                        return "Password must be at least 8 characters";
-                      }
-                      return null;
-                    },
-                  ),
-                  const HeightSpace(16),
-                  Text("Confirm Password", style: AppStyles.black16w500Style),
-                  const HeightSpace(8),
-                  CustomTextField(
-                    hintText: "Enter Your Password",
-                    controller: confirmPassword,
-                    suffixIcon: Icon(
-                      Icons.remove_red_eye,
-                      color: AppColors.greyColor,
-                      size: 20.sp,
-                    ),
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return "Enter Your Password";
-                      }
-                      if (value.length < 8) {
-                        return "Password must be at least 8 characters";
-                      }
-                      if (value != password.text) {
-                        return "Password does not match";
-                      }
-                      return null;
-                    },
-                  ),
-                  const HeightSpace(55),
-                  PrimayButtonWidget(
-                    buttonText: "Create Account",
-                    onPress: () {
-                      //    if (formKey.currentState!.validate()) {
-                      //   GoRouter.of(context).pushNamed(AppRoutes.verifyOtpScreen);
-                      //  }
-                    },
-                  ),
-                  const HeightSpace(8),
-                  Center(
-                    child: InkWell(
-                      onTap: () {
-                        context.pop();
+                    const HeightSpace(32),
+                    Text("User Name", style: AppStyles.black16w500Style),
+                    const HeightSpace(8),
+                    CustomTextField(
+                      controller: username,
+                      hintText: "Enter Your User Name",
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return "Enter Your User Name";
+                        }
+                        return null;
                       },
-                      child: RichText(
-                        text: TextSpan(
-                          text: "Do you have account? ",
-                          style: AppStyles.black16w500Style
-                              .copyWith(color: AppColors.secondaryColor),
-                          children: [
-                            TextSpan(
+                    ),
+                    const HeightSpace(16),
+                    Text("Email", style: AppStyles.black16w500Style),
+                    CustomTextField(
+                      controller: email,
+                      hintText: "Enter Your Email",
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return "Enter Your Email";
+                        }
+                        return null;
+                      },
+                    ),
+                    const HeightSpace(16),
+                    Text("Password", style: AppStyles.black16w500Style),
+                    const HeightSpace(8),
+                    CustomTextField(
+                      hintText: "Enter Your Password",
+                      controller: password,
+                      suffixIcon: Icon(
+                        Icons.remove_red_eye,
+                        color: AppColors.greyColor,
+                        size: 20.sp,
+                      ),
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return "Enter Your Password";
+                        }
+                        if (value.length < 8) {
+                          return "Password must be at least 8 characters";
+                        }
+                        return null;
+                      },
+                    ),
+                    const HeightSpace(16),
+                    Text("Confirm Password", style: AppStyles.black16w500Style),
+                    const HeightSpace(8),
+                    CustomTextField(
+                      hintText: "Enter Your Password",
+                      controller: confirmPassword,
+                      suffixIcon: Icon(
+                        Icons.remove_red_eye,
+                        color: AppColors.greyColor,
+                        size: 20.sp,
+                      ),
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return "Enter Your Password";
+                        }
+                        if (value.length < 8) {
+                          return "Password must be at least 8 characters";
+                        }
+                        if (value != password.text) {
+                          return "Password does not match";
+                        }
+                        return null;
+                      },
+                    ),
+                    const HeightSpace(55),
+                    PrimayButtonWidget(
+                      buttonText: isLoading ? "Creating..." : "Create Account",
+                      onPress: () {
+                        handleRegister();
+                        // handleRegister();
+                      },
+                    ),
+                    const HeightSpace(8),
+                    Center(
+                      child: InkWell(
+                        onTap: () {
+                          context.pop();
+                        },
+                        child: RichText(
+                          text: TextSpan(
+                            text: "Do you have account? ",
+                            style: AppStyles.black16w500Style.copyWith(
+                              color: AppColors.secondaryColor,
+                            ),
+                            children: [
+                              TextSpan(
                                 text: "Login",
-                                style: AppStyles.black15BoldStyle)
-                          ],
+                                style: AppStyles.black15BoldStyle,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const HeightSpace(16),
-                ],
+                    const HeightSpace(16),
+                  ],
+                ),
               ),
             ),
           ),
