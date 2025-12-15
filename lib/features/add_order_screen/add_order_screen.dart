@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -40,6 +41,7 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
   LatLng? orderLocton;
   LatLng? userLocation;
   DateTime? orderrrivedDate;
+  String? orderLocationInfo = "";
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +134,9 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
                     });
                   },
                 ),
+                orderLocationInfo?.isNotEmpty ?? false
+                    ? Text(orderLocationInfo!)
+                    : SizedBox.shrink(),
                 const HeightSpace(16),
                 // Text("Order Location", style: AppStyles.black16w500Style),
                 PrimayButtonWidget(
@@ -141,12 +146,25 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
                     LatLng? lating = await context.push<LatLng?>(
                       AppRoutes.placePickerScreen,
                     );
+                    if (lating != null) {
+                      setState(() async {
+                        orderLocton = lating;
+                        List<Placemark> placemarks =
+                            await placemarkFromCoordinates(
+                              orderLocton!.latitude,
+                              orderLocton!.longitude,
+                            );
+                        orderLocationInfo =
+                            placemarks.first.country! +
+                            " " +
+                            placemarks.first.locality!;
+                      });
+                    }
                     log(lating.toString());
                   },
                 ),
                 const HeightSpace(16),
 
-                const HeightSpace(16),
                 PrimayButtonWidget(
                   buttonText: "Create Order",
                   onPress: () {

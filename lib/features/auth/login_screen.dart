@@ -72,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Builder(
             builder: (context) {
               return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 22.w),
+                padding: EdgeInsets.symmetric(horizontal: 22),
                 child: Form(
                   key: formKey,
                   child: SingleChildScrollView(
@@ -150,7 +150,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             }
                           },
                         ),
-                        const Spacer(),
+                        // const Spacer(),
+                        const HeightSpace(30),
                         Center(
                           child: GestureDetector(
                             onTap: () {
