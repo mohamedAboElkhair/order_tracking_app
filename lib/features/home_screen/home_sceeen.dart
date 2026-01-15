@@ -52,7 +52,9 @@ class _HomeSceeenState extends State<HomeSceeen> {
               ),
             ),
             InkWell(
-              onTap: () {},
+              onTap: () {
+                GoRouter.of(context).pushNamed(AppRoutes.myOrdersScreen);
+              },
               child: Container(
                 margin: const EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
@@ -61,7 +63,7 @@ class _HomeSceeenState extends State<HomeSceeen> {
                 ),
                 child: const Center(
                   child: Text(
-                    'Add Order',
+                    'My Orders',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 18,

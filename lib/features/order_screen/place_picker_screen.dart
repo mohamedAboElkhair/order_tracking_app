@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 
 class PlacePickerScreen extends StatefulWidget {
@@ -45,7 +45,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
   //     });
   //   }
   // }
-  // AIzaSyDy0wEkHJQ8pp97mstutyMOXPadON5FWTE
+  //
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,6 +54,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
         apiKey: "AIzaSyCf1jnbvXD_7MtEwlpJ3AdZp_Ro4PG4rdo",
         onPlacePicked: (LocationResult result) {
           debugPrint("Place picked: ${result.formattedAddress}");
+          context.pop(result);
         },
         initialLocation: const LatLng(29.378586, 47.990341),
         searchInputConfig: const SearchInputConfig(
